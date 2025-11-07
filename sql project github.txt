@@ -1,0 +1,136 @@
+1. CREATE TABLES
+
+CREATE TABLE departments (
+    dept_id      INTEGER PRIMARY KEY AUTOINCREMENT,
+    dept_name    VARCHAR(100) NOT NULL
+);
+
+CREATE TABLE instructors (
+    instructor_id  INTEGER PRIMARY KEY AUTOINCREMENT,
+    instructor_name VARCHAR(100) NOT NULL,
+    email          VARCHAR(100) UNIQUE,
+    dept_id        INT,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+ 
+CREATE TABLE students (
+    student_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_name   VARCHAR(100) NOT NULL,
+    email          VARCHAR(100) UNIQUE,
+    dept_id        INT,
+    enrollment_year INT,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id)
+);
+
+CREATE TABLE courses (
+    course_id     INTEGER PRIMARY KEY AUTOINCREMENT,
+    course_code   VARCHAR(10) UNIQUE,
+    course_name   VARCHAR(100) NOT NULL,
+    credits       INT,
+    dept_id       INT,
+    instructor_id INT,
+    FOREIGN KEY (dept_id) REFERENCES departments(dept_id),
+    FOREIGN KEY (instructor_id) REFERENCES instructors(instructor_id)
+);
+
+CREATE TABLE registrations (
+    reg_id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    student_id   INT,
+    course_id    INT,
+    reg_date     DATE DEFAULT CURRENT_DATE,
+    grade        VARCHAR(2),
+    FOREIGN KEY (student_id) REFERENCES students(student_id),
+    FOREIGN KEY (course_id) REFERENCES courses(course_id)
+ 
+);
+
+2. INSERT SAMPLE DATA
+
+Departments
+INSERT INTO departments (dept_name) VALUES
+('Computer Science'),
+('Electrical Engineering'),
+('Mechanical Engineering'),
+('Business Administration');
+
+Instructors
+INSERT INTO instructors (instructor_name, email, dept_id) VALUES
+('Dr. Alice Johnson', 'alice@univ.edu', 1),
+('Dr. Bob Smith', 'bob@univ.edu', 1),
+('Dr. Carol Lee', 'carol@univ.edu', 2),
+('Dr. David Brown', 'david@univ.edu', 3),
+('Dr. Eva Green', 'eva@univ.edu', 4);
+
+Students
+INSERT INTO students (student_name, email, dept_id, enrollment_year) VALUES
+('John Doe', 'john@univ.edu', 1, 2023),
+('Mary Jane', 'mary@univ.edu', 1, 2022),
+('Tom Clark', 'tom@univ.edu', 2, 2023),
+('Lisa Ray', 'lisa@univ.edu', 3, 2024),
+('Robert Fox', 'robert@univ.edu', 4, 2023);
+
+Courses
+                              
+INSERT INTO courses (course_code, course_name, credits, dept_id, instructor_id) VALUES
+('CS101', 'Introduction to Programming', 4, 1, 1),
+('CS102', 'Database Systems', 3, 1, 2),
+('EE201', 'Circuit Analysis', 3, 2, 3),
+('ME301', 'Thermodynamics', 4, 3, 4),
+('BA101', 'Principles of Management', 3, 4, 5);
+
+Registrations
+INSERT INTO registrations (student_id, course_id, grade) VALUES
+(1, 1, 'A'),
+(1, 2, 'B'),
+(2, 1, 'A'),
+(3, 3, 'B'),
+(4, 4, 'A'),
+(5, 5, 'B');
+
+3. EXAMPLE QUERIES
+
+a) Show all students with their department
+SELECT s.student_id, s.student_name, d.dept_name
+FROM students s
+JOIN departments d ON s.dept_id = d.dept_id;
+
+b) List all courses offered by each department
+SELECT d.dept_name, c.course_code, c.course_name
+FROM courses c
+JOIN departments d ON c.dept_id = d.dept_id
+ 
+ORDER BY d.dept_name;
+
+c) Show all courses taken by a specific student
+SELECT s.student_name, c.course_name, r.grade
+FROM registrations r
+JOIN students s ON r.student_id = s.student_id
+JOIN courses c ON r.course_id = c.course_id
+WHERE s.student_name = 'John Doe';
+
+d) Count number of students in each course
+SELECT c.course_name, COUNT(r.student_id) AS total_students
+FROM courses c
+LEFT JOIN registrations r ON c.course_id = r.course_id
+GROUP BY c.course_name;
+
+e) List instructors and the courses they teach
+SELECT i.instructor_name, c.course_name
+FROM instructors i
+JOIN courses c ON i.instructor_id = c.instructor_id
+ORDER BY i.instructor_name;
+
+f) View registration report with all details
+SELECT 
+    r.reg_id,
+    s.student_name,
+    c.course_name,
+    i.instructor_name,
+    r.grade,
+   
+  r.reg_date
+FROM registrations r
+JOIN students s ON r.student_id = s.student_id
+JOIN courses c ON r.course_id = c.course_id
+JOIN instructors i ON c.instructor_id = i.instructor_id
+ORDER BY r.reg_id;
